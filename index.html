@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS TCG — Anime Cyberpunk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300;0,500;0,700;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- FONDO AMBIENTAL -->
+  <div class="fondo-grid"></div>
+  <div class="fondo-scan"></div>
+
+  <!-- TABLERO PRINCIPAL -->
+  <div id="tablero">
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--                  ZONA RIVAL (TOP)                  -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="zona-rival zona-jugador-area">
+      <div class="zona-interior">
+
+        <!-- Mazo Rival -->
+        <div class="mazo-container">
+          <div class="etiqueta-zona">MAZO</div>
+          <div class="mazo-pila rival-mazo" id="mazo-rival">
+            <div class="carta-trasera">
+              <div class="trasera-pattern"></div>
+              <span class="trasera-logo">N</span>
+            </div>
+            <div class="mazo-count" id="mazo-rival-count">20</div>
+          </div>
+        </div>
+
+        <!-- Mano Rival -->
+        <div class="mano-container rival-mano-container">
+          <div class="etiqueta-zona">MANO RIVAL</div>
+          <div class="mano-cartas" id="mano-rival">
+            <!-- JS inserta cartas traseras -->
+          </div>
+        </div>
+
+        <!-- Banca Rival -->
+        <div class="banca-container">
+          <div class="etiqueta-zona">BANCA</div>
+          <div class="banca-slots" id="banca-rival">
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+          </div>
+        </div>
+
+        <!-- Premios Rival -->
+        <div class="premios-container">
+          <div class="etiqueta-zona">PREMIOS</div>
+          <div class="premios-slots" id="premios-rival">
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--            ZONA CENTRAL DE COMBATE                 -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="zona-combate">
+
+      <!-- COLUMNA IZQUIERDA: CAMPO DE BATALLA -->
+      <div class="campo-batalla">
+
+        <!-- Espacio Rival Activo -->
+        <div class="espacio-activo espacio-rival" id="activo-rival">
+          <div class="espacio-holograma">
+            <div class="holo-anillo holo-anillo-1"></div>
+            <div class="holo-anillo holo-anillo-2"></div>
+            <div class="holo-anillo holo-anillo-3"></div>
+            <span class="holo-label">ZONA ACTIVA RIVAL</span>
+          </div>
+        </div>
+
+        <!-- Separador Central -->
+        <div class="separador-central">
+          <div class="linea-vs"></div>
+          <span class="vs-text">VS</span>
+          <div class="linea-vs"></div>
+        </div>
+
+        <!-- Espacio Jugador Activo -->
+        <div class="espacio-activo espacio-jugador" id="activo-jugador">
+          <div class="espacio-holograma holo-player">
+            <div class="holo-anillo holo-anillo-1"></div>
+            <div class="holo-anillo holo-anillo-2"></div>
+            <div class="holo-anillo holo-anillo-3"></div>
+            <span class="holo-label">TU ZONA ACTIVA</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: PANEL DE CONTROL -->
+      <div class="panel-control">
+
+        <!-- Info de Turno -->
+        <div class="turno-info">
+          <div class="turno-badge" id="turno-badge">
+            <span class="turno-icon">⚡</span>
+            <span id="turno-texto">TURNO DEL JUGADOR</span>
+          </div>
+          <div class="turno-numero">Turno <span id="num-turno">1</span></div>
+        </div>
+
+        <!-- Terminal de Logs -->
+        <div class="terminal-container">
+          <div class="terminal-header">
+            <span class="terminal-dot dot-red"></span>
+            <span class="terminal-dot dot-yellow"></span>
+            <span class="terminal-dot dot-green"></span>
+            <span class="terminal-title">NEXUS_LOG v2.4.1</span>
+          </div>
+          <div class="terminal-body" id="log-terminal">
+            <p class="log-sistema">[SISTEMA] NEXUS TCG inicializado...</p>
+            <p class="log-sistema">[SISTEMA] Cargando base de datos de personajes...</p>
+            <p class="log-evento">[EVENTO] Partida iniciada. ¡Que comience el combate!</p>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="botones-accion">
+          <button class="btn-turno" id="btn-turno" onclick="terminarTurno()">
+            <span class="btn-glow"></span>
+            <span class="btn-texto">⟩ TERMINAR TURNO</span>
+          </button>
+          <button class="btn-secundario" onclick="robarCarta()">
+            <span class="btn-texto">ROBAR CARTA</span>
+          </button>
+        </div>
+
+        <!-- Energía disponible -->
+        <div class="energia-panel">
+          <div class="etiqueta-zona">ENERGÍA DISPONIBLE</div>
+          <div class="energia-slots" id="energia-slots">
+            <div class="energia-orb orb-activo" data-tipo="fuego"></div>
+            <div class="energia-orb orb-activo" data-tipo="agua"></div>
+            <div class="energia-orb orb-vacio"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--               ZONA JUGADOR (BOTTOM)                -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="zona-jugador zona-jugador-area">
+      <div class="zona-interior">
+
+        <!-- Premios Jugador -->
+        <div class="premios-container">
+          <div class="etiqueta-zona">PREMIOS</div>
+          <div class="premios-slots" id="premios-jugador">
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+            <div class="slot-premio slot-vacio"><span>★</span></div>
+          </div>
+        </div>
+
+        <!-- Banca Jugador -->
+        <div class="banca-container">
+          <div class="etiqueta-zona">BANCA</div>
+          <div class="banca-slots" id="banca-jugador">
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+            <div class="slot-banca slot-vacio"><span>+</span></div>
+          </div>
+        </div>
+
+        <!-- Mano Jugador -->
+        <div class="mano-container jugador-mano-container">
+          <div class="etiqueta-zona">TU MANO</div>
+          <div class="mano-cartas mano-jugador" id="mano-jugador">
+            <!-- JS inserta cartas visibles -->
+          </div>
+        </div>
+
+        <!-- Mazo Jugador -->
+        <div class="mazo-container">
+          <div class="etiqueta-zona">MAZO</div>
+          <div class="mazo-pila jugador-mazo" id="mazo-jugador">
+            <div class="carta-trasera">
+              <div class="trasera-pattern"></div>
+              <span class="trasera-logo">N</span>
+            </div>
+            <div class="mazo-count" id="mazo-jugador-count">17</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- fin #tablero -->
+
+  <!-- OVERLAY de inicio -->
+  <div class="overlay-inicio" id="overlay-inicio">
+    <div class="overlay-contenido">
+      <div class="logo-nexus">
+        <span class="logo-n">N</span><span class="logo-exus">EXUS</span>
+        <div class="logo-sub">TRADING CARD GAME</div>
+      </div>
+      <div class="overlay-linea"></div>
+      <p class="overlay-tagline">EL CAMPO DE BATALLA DIGITAL TE ESPERA</p>
+      <button class="btn-iniciar" onclick="iniciarJuego()">
+        <span class="btn-glow"></span>
+        INICIAR PARTIDA
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
