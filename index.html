@@ -140,6 +140,10 @@
           <button class="btn-secundario" onclick="robarCarta()">
             <span class="btn-texto">ROBAR CARTA</span>
           </button>
+          <button class="btn-gacha-acceso" onclick="abrirGacha()">
+            <span class="btn-glow"></span>
+            ✦ GACHA
+          </button>
         </div>
 
         <!-- Energía disponible -->
@@ -150,6 +154,13 @@
             <div class="energia-orb orb-activo" data-tipo="agua"></div>
             <div class="energia-orb orb-vacio"></div>
           </div>
+        </div>
+
+        <!-- Máficos -->
+        <div class="maficos-panel">
+          <span class="maficos-icono">◈</span>
+          <span class="maficos-nombre">MÁFICOS</span>
+          <span class="maficos-valor" id="maficos-display">500</span>
         </div>
 
       </div>
@@ -220,6 +231,96 @@
         <span class="btn-glow"></span>
         INICIAR PARTIDA
       </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!--                   PANEL GACHA                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="panel-gacha" id="panel-gacha" style="display:none;">
+    <div class="panel-gacha-inner">
+
+      <!-- Header -->
+      <div class="gacha-header">
+        <div class="gacha-titulo">
+          <span class="gacha-titulo-icono">✦</span>
+          INVOCACIÓN NEXUS
+          <span class="gacha-titulo-icono">✦</span>
+        </div>
+        <button class="btn-cerrar-gacha" onclick="cerrarPanelGacha()">✕</button>
+      </div>
+
+      <!-- Moneda -->
+      <div class="gacha-moneda-bar">
+        <span class="moneda-icono">◈</span>
+        <span class="moneda-label">MÁFICOS:</span>
+        <span class="moneda-valor" id="maficos-display">500</span>
+        <div id="gacha-mensaje" class="gacha-mensaje" style="display:none;"></div>
+      </div>
+
+      <!-- Tipos de Gacha -->
+      <div class="gacha-opciones">
+
+        <!-- Gacha Normal -->
+        <div class="gacha-card gacha-normal">
+          <div class="gacha-card-brillo"></div>
+          <div class="gacha-card-tipo">INVOCACIÓN BÁSICA</div>
+          <div class="gacha-sobres-visual">
+            <div class="sobre sobre-1"></div>
+            <div class="sobre sobre-2"></div>
+            <div class="sobre sobre-3"></div>
+          </div>
+          <div class="gacha-probabilidades">
+            <div class="prob-fila"><span class="prob-dot dot-normal"></span>Normal<span class="prob-pct">70%</span></div>
+            <div class="prob-fila"><span class="prob-dot dot-rara"></span>Rara<span class="prob-pct">25%</span></div>
+            <div class="prob-fila"><span class="prob-dot dot-ultra"></span>Ultra Rara<span class="prob-pct">5%</span></div>
+          </div>
+          <button class="btn-tirar btn-tirar-normal" onclick="tirarGacha('normal')">
+            <span class="btn-glow"></span>
+            INVOCAR — 50 ◈
+          </button>
+        </div>
+
+        <!-- Gacha Premium -->
+        <div class="gacha-card gacha-premium">
+          <div class="gacha-card-brillo"></div>
+          <div class="gacha-card-tipo">INVOCACIÓN PREMIUM</div>
+          <div class="gacha-premium-badge">RECOMENDADO</div>
+          <div class="gacha-sobres-visual">
+            <div class="sobre sobre-premium-1"></div>
+            <div class="sobre sobre-premium-2"></div>
+            <div class="sobre sobre-premium-3"></div>
+          </div>
+          <div class="gacha-probabilidades">
+            <div class="prob-fila"><span class="prob-dot dot-normal"></span>Normal<span class="prob-pct">40%</span></div>
+            <div class="prob-fila"><span class="prob-dot dot-rara"></span>Rara<span class="prob-pct">40%</span></div>
+            <div class="prob-fila prob-ultra"><span class="prob-dot dot-ultra"></span>Ultra Rara<span class="prob-pct">20%</span></div>
+          </div>
+          <button class="btn-tirar btn-tirar-premium" onclick="tirarGacha('premium')">
+            <span class="btn-glow"></span>
+            INVOCAR — 150 ◈
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Colección -->
+      <div class="gacha-coleccion">
+        <div class="col-titulo">TU COLECCIÓN <span id="col-count"></span></div>
+        <div class="coleccion-grid" id="coleccion-grid">
+          <p class="col-vacia">Aún no tienes cartas. ¡Haz tu primera tirada!</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!--                   MODAL RESULTADO GACHA                   -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-gacha" id="modal-gacha" style="display:none;">
+    <div class="gacha-escenario" id="gacha-escenario">
+      <!-- JS lo rellena -->
     </div>
   </div>
 

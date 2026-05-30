@@ -39,6 +39,7 @@ const BASE_DE_DATOS = [
     costeRetirada: 2,
     numColeccion: '001',
     totalColeccion: '150',
+    rareza: 'ultra',
   },
   {
     id: 'nx-002',
@@ -70,6 +71,7 @@ const BASE_DE_DATOS = [
     costeRetirada: 1,
     numColeccion: '002',
     totalColeccion: '150',
+    rareza: 'rara',
   },
   {
     id: 'nx-003',
@@ -101,12 +103,205 @@ const BASE_DE_DATOS = [
     costeRetirada: 1,
     numColeccion: '003',
     totalColeccion: '150',
+    rareza: 'normal',
   },
 ];
 
 // ─────────────────────────────────────────
-//  ESTADO GLOBAL DEL JUEGO
+//  SISTEMA GACHA — MÁFICOS
 // ─────────────────────────────────────────
+const GACHA = {
+  tiradas: {
+    normal:  { coste: 50,  probabilidades: { normal: 0.70, rara: 0.25, ultra: 0.05 } },
+    premium: { coste: 150, probabilidades: { normal: 0.40, rara: 0.40, ultra: 0.20 } },
+  },
+};
+
+const COLECCION = {
+  maficos: 500,
+  cartas: [],     // { carta, rareza, fechaObtenida }
+};
+
+// Guardar/cargar colección en localStorage
+function guardarColeccion() {
+  try {
+    localStorage.setItem('nexus_maficos', COLECCION.maficos);
+    localStorage.setItem('nexus_cartas', JSON.stringify(COLECCION.cartas));
+  } catch(e) {}
+}
+
+function cargarColeccion() {
+  try {
+    const m = localStorage.getItem('nexus_maficos');
+    const c = localStorage.getItem('nexus_cartas');
+    if (m !== null) COLECCION.maficos = parseInt(m);
+    if (c !== null) COLECCION.cartas = JSON.parse(c);
+  } catch(e) {}
+}
+
+function actualizarUIMoneda() {
+  const el = document.getElementById('maficos-display');
+  if (el) el.textContent = COLECCION.maficos.toLocaleString('es');
+}
+
+// Sortear rareza según tipo de gacha
+function sortearRareza(tipo) {
+  const { normal, rara, ultra } = GACHA.tiradas[tipo].probabilidades;
+  const r = Math.random();
+  if (r < ultra) return 'ultra';
+  if (r < ultra + rara) return 'rara';
+  return 'normal';
+}
+
+// Filtrar cartas por rareza
+function cartasPorRareza(rareza) {
+  const pool = BASE_DE_DATOS.filter(c => c.rareza === rareza);
+  // Si no hay cartas de esa rareza exacta, fallback a normal
+  return pool.length > 0 ? pool : BASE_DE_DATOS.filter(c => c.rareza === 'normal');
+}
+
+// Tirada principal
+function tirarGacha(tipoGacha) {
+  const config = GACHA.tiradas[tipoGacha];
+  if (COLECCION.maficos < config.coste) {
+    mostrarMensajeGacha('¡Máficos insuficientes!', 'error');
+    return;
+  }
+
+  COLECCION.maficos -= config.coste;
+  actualizarUIMoneda();
+
+  const rareza   = sortearRareza(tipoGacha);
+  const pool     = cartasPorRareza(rareza);
+  const plantilla = pool[Math.floor(Math.random() * pool.length)];
+  const cartaObtenida = JSON.parse(JSON.stringify(plantilla));
+  cartaObtenida.id = plantilla.id + '-col-' + Date.now();
+
+  COLECCION.cartas.push({ carta: cartaObtenida, rareza, fecha: Date.now() });
+  guardarColeccion();
+
+  mostrarResultadoGacha(cartaObtenida, rareza);
+  log(`[GACHA] Obtenida: ${cartaObtenida.nombre} (${rareza.toUpperCase()})`, 'log-evento');
+}
+
+// ── Mensajes rápidos ──
+function mostrarMensajeGacha(texto, tipo) {
+  const el = document.getElementById('gacha-mensaje');
+  if (!el) return;
+  el.textContent = texto;
+  el.className = 'gacha-mensaje gacha-mensaje-' + tipo;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 2500);
+}
+
+// ── Modal de resultado ──
+function mostrarResultadoGacha(carta, rareza) {
+  const modal = document.getElementById('modal-gacha');
+  const escenario = document.getElementById('gacha-escenario');
+  if (!modal || !escenario) return;
+
+  // Limpiar escenario anterior
+  escenario.innerHTML = '';
+
+  // Clase de rareza al modal
+  modal.className = 'modal-gacha activo rareza-' + rareza;
+
+  // Efectos de fondo según rareza
+  const efecto = document.createElement('div');
+  efecto.className = 'gacha-efecto-fondo efecto-' + rareza;
+  escenario.appendChild(efecto);
+
+  if (rareza === 'ultra') {
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'gacha-particula';
+      p.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        animation-delay:${Math.random()*0.8}s;
+        animation-duration:${0.6 + Math.random()*0.8}s;
+        background:${['#ffd700','#ff2244','#00d4ff','#cc44ff'][Math.floor(Math.random()*4)]};
+      `;
+      escenario.appendChild(p);
+    }
+  }
+
+  // Etiqueta de rareza
+  const badge = document.createElement('div');
+  badge.className = 'gacha-rareza-badge badge-' + rareza;
+  const labels = { normal: '✦ NORMAL', rara: '✦✦ RARA', ultra: '✦✦✦ ULTRA RARA' };
+  badge.textContent = labels[rareza];
+  escenario.appendChild(badge);
+
+  // Carta revelada
+  const contenedorCarta = document.createElement('div');
+  contenedorCarta.className = 'gacha-carta-reveal reveal-' + rareza;
+  escenario.appendChild(contenedorCarta);
+
+  // Pequeño delay para la animación de entrada
+  setTimeout(() => {
+    renderizarCarta(carta, contenedorCarta);
+  }, rareza === 'ultra' ? 600 : 200);
+
+  // Botones
+  const btns = document.createElement('div');
+  btns.className = 'gacha-btns';
+  btns.innerHTML = `
+    <button class="btn-gacha-accion" onclick="cerrarGacha()">CONTINUAR</button>
+    <button class="btn-gacha-accion btn-gacha-secundario" onclick="cerrarGacha(); abrirGacha()">OTRA TIRADA</button>
+  `;
+  escenario.appendChild(btns);
+
+  modal.style.display = 'flex';
+}
+
+function cerrarGacha() {
+  const modal = document.getElementById('modal-gacha');
+  if (modal) {
+    modal.classList.add('cerrando');
+    setTimeout(() => {
+      modal.style.display = 'none';
+      modal.classList.remove('activo', 'cerrando');
+    }, 300);
+  }
+}
+
+// ── Pantalla principal del Gacha ──
+function abrirGacha() {
+  const panel = document.getElementById('panel-gacha');
+  if (panel) {
+    panel.style.display = 'flex';
+    actualizarUIMoneda();
+    renderizarColeccion();
+  }
+}
+
+function cerrarPanelGacha() {
+  const panel = document.getElementById('panel-gacha');
+  if (panel) panel.style.display = 'none';
+}
+
+// ── Mostrar colección en panel ──
+function renderizarColeccion() {
+  const grid = document.getElementById('coleccion-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (COLECCION.cartas.length === 0) {
+    grid.innerHTML = '<p class="col-vacia">Aún no tienes cartas. ¡Haz tu primera tirada!</p>';
+    return;
+  }
+  // Ordenar: ultra > rara > normal, luego por fecha desc
+  const orden = { ultra: 0, rara: 1, normal: 2 };
+  const sorted = [...COLECCION.cartas].sort((a,b) => orden[a.rareza] - orden[b.rareza]);
+  sorted.forEach(({ carta, rareza }) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'col-carta-wrapper rareza-borde-' + rareza;
+    renderizarCarta(carta, wrapper);
+    grid.appendChild(wrapper);
+  });
+}
+
+
 const ESTADO = {
   turno: 'jugador',     // 'jugador' | 'rival'
   numTurno: 1,
@@ -527,6 +722,8 @@ function inicializarTablero() {
 //  INICIO DE PARTIDA (desde overlay)
 // ─────────────────────────────────────────
 function iniciarJuego() {
+  cargarColeccion();
+  actualizarUIMoneda();
   const overlay = document.getElementById('overlay-inicio');
   overlay.classList.add('oculto');
   setTimeout(() => {
